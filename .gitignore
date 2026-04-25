@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Local runtime files
+.env
+.env.*
+*.log
+.server.*.log
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Build outputs
+dist/
+build/
+
+# Generated verification artifacts
+screenshots/

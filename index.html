@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f5f0">
+    <title>Local Loop - Activity Map</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand" aria-label="Local Loop">
+          <div class="brand-mark" aria-hidden="true">LL</div>
+          <div>
+            <strong>Local Loop</strong>
+            <span>Plan real activities with people nearby</span>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <button class="icon-button" id="locateBtn" type="button" title="Use my location" aria-label="Use my location">
+            <span aria-hidden="true">◎</span>
+          </button>
+          <button class="primary-action" id="createInviteBtn" type="button">
+            <span aria-hidden="true">+</span>
+            Invite
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="side-panel" aria-label="Nearby activities">
+          <section class="status-panel">
+            <div>
+              <span class="eyebrow">Location</span>
+              <h1 id="locationName">Demo neighborhood</h1>
+              <p id="locationStatus">Use your location to tune distances and nearby suggestions.</p>
+            </div>
+            <div class="coordinate-pill" id="coordinatePill">Fallback</div>
+          </section>
+
+          <section class="discover-panel">
+            <div class="panel-heading">
+              <div>
+                <span class="eyebrow">Live Board</span>
+                <h2>Nearby Plans</h2>
+              </div>
+              <span class="count-pill" id="visibleCount">0</span>
+            </div>
+
+            <div class="filter-bar" role="tablist" aria-label="Filter activities">
+              <button class="filter-chip active" type="button" data-filter="all" role="tab" aria-selected="true">All</button>
+              <button class="filter-chip" type="button" data-filter="sports" role="tab" aria-selected="false">Sports</button>
+              <button class="filter-chip" type="button" data-filter="social" role="tab" aria-selected="false">Social</button>
+              <button class="filter-chip" type="button" data-filter="culture" role="tab" aria-selected="false">Culture</button>
+              <button class="filter-chip" type="button" data-filter="food" role="tab" aria-selected="false">Food</button>
+            </div>
+
+            <div class="activity-list" id="activityList" aria-live="polite"></div>
+          </section>
+        </aside>
+
+        <section class="map-stage" aria-label="Activity map">
+          <canvas id="mapCanvas" aria-hidden="true"></canvas>
+          <div class="map-toolbar" aria-label="Map tools">
+            <button class="icon-button" id="centerMapBtn" type="button" title="Center on me" aria-label="Center on me">
+              <span aria-hidden="true">⌖</span>
+            </button>
+            <button class="icon-button" id="zoomInBtn" type="button" title="Zoom in" aria-label="Zoom in">
+              <span aria-hidden="true">+</span>
+            </button>
+            <button class="icon-button" id="zoomOutBtn" type="button" title="Zoom out" aria-label="Zoom out">
+              <span aria-hidden="true">-</span>
+            </button>
+          </div>
+
+          <div class="map-legend" aria-label="Map legend">
+            <span><i class="legend-dot user-dot"></i>You</span>
+            <span><i class="legend-dot open-dot"></i>Open</span>
+            <span><i class="legend-dot ready-dot"></i>Ready</span>
+          </div>
+
+          <div class="markers-layer" id="markersLayer"></div>
+          <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        </section>
+      </main>
+    </div>
+
+    <dialog class="modal" id="inviteDialog">
+      <form method="dialog" class="modal-card" id="inviteForm">
+        <div class="modal-heading">
+          <div>
+            <span class="eyebrow">Create Invitation</span>
+            <h2>Start a plan</h2>
+          </div>
+          <button class="icon-button" type="button" id="closeInviteBtn" title="Close" aria-label="Close">
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
+
+        <label>
+          Activity
+          <input name="title" type="text" placeholder="Beach volleyball" required maxlength="48">
+        </label>
+
+        <label>
+          Place
+          <input name="place" type="text" placeholder="North beach court" required maxlength="56">
+        </label>
+
+        <div class="form-grid">
+          <label>
+            Category
+            <select name="category" required>
+              <option value="sports">Sports</option>
+              <option value="social">Social</option>
+              <option value="culture">Culture</option>
+              <option value="food">Food</option>
+            </select>
+          </label>
+
+          <label>
+            Needed people
+            <input name="required" type="number" min="2" max="20" value="8" required>
+          </label>
+        </div>
+
+        <label>
+          Time
+          <input name="time" type="text" placeholder="Today, 18:30" required maxlength="36">
+        </label>
+
+        <label>
+          Note
+          <textarea name="description" placeholder="Friendly game, all levels welcome." rows="3" maxlength="180"></textarea>
+        </label>
+
+        <div class="modal-actions">
+          <button class="ghost-action" type="button" id="cancelInviteBtn">Cancel</button>
+          <button class="primary-action" type="submit">Publish Invite</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="modal" id="chatDialog">
+      <section class="modal-card chat-card">
+        <div class="modal-heading">
+          <div>
+            <span class="eyebrow">Planning Chat</span>
+            <h2 id="chatTitle">Activity chat</h2>
+          </div>
+          <button class="icon-button" type="button" id="closeChatBtn" title="Close" aria-label="Close">
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
+
+        <div class="chat-meta" id="chatMeta"></div>
+        <div class="chat-log" id="chatLog" aria-live="polite"></div>
+
+        <form class="chat-form" id="chatForm">
+          <input id="chatInput" type="text" placeholder="Write a message..." autocomplete="off" maxlength="120">
+          <button class="primary-action" type="submit">Send</button>
+        </form>
+      </section>
+    </dialog>
+
+    <script src="app.js"></script>
+  </body>
+</html>
